@@ -1,0 +1,23 @@
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*token*
+*authorization*
+assistant_memory.json
+assistant_knowledge.json
+assistant_history.json
+*.onnx
+*.onnx.json
+*.wav
+*.zip
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local backups and logs
+*.backup*
+*.bak
+*.log
