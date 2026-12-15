@@ -477,6 +477,54 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("অনুরোধের আকার সঠিক নয়")
         return json.loads(self.rfile.read(length))
 
+    def do_GET(self):
+        try:
+            if self.path != "/history":
+                self.send_json(404, {"error": "ঠিকানা পাওয়া যায়নি"})
+                return
+
+            auth_header = self.headers.get("Authorization", "")
+            if not auth_header.startswith("Bearer "):
+                self.send_json(401, {"error": "লগইন প্রয়োজন"})
+                return
+
+            access_token = auth_header[7:].strip()
+            if not access_token:
+                self.send_json(401, {"error": "লগইন প্রয়োজন"})
+                return
+
+            try:
+                user_id = verify_supabase_user(access_token)
+            except requests.RequestException:
+                self.send_json(503, {
+                    "error": "পরিচয় যাচাই সেবা সাময়িকভাবে পাওয়া যাচ্ছে না"
+                })
+                return
+
+            if not user_id:
+                self.send_json(401, {"error": "লগইন যাচাই হয়নি"})
+                return
+
+            history = supabase_user_data(
+                "user_history", user_id, access_token
+            )
+
+            if not isinstance(history, list):
+                history = []
+
+            self.send_json(200, {"history": history[-20:]})
+
+        except requests.RequestException as e:
+            print("History service error:", type(e).__name__)
+            self.send_json(502, {
+                "error": "History সেবা সাময়িকভাবে পাওয়া যাচ্ছে না"
+            })
+        except Exception as e:
+            print("History processing error:", type(e).__name__)
+            self.send_json(500, {
+                "error": "History আনতে সার্ভারে সমস্যা হয়েছে"
+            })
+
     def do_POST(self):
 
         try:
