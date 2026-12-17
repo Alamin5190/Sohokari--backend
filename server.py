@@ -19,6 +19,8 @@ load_dotenv(Path(__file__).with_name(".env"), override=False)
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
 API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+SUPER_ADMIN_USER_ID = os.getenv("SUPER_ADMIN_USER_ID", "").strip()
+ADMIN_SESSION_SECRET = os.getenv("ADMIN_SESSION_SECRET", "").strip()
 
 if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
     raise RuntimeError("Supabase configuration missing")
@@ -479,6 +481,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
+            if self.path.split("?")[0] == "/version":
+                self.send_json(200, {
+                    "latestVersionCode": 1,
+                    "latestVersionName": "1.0",
+                    "minimumSupportedVersionCode": 1,
+                    "releaseNotes": "সহকারীর প্রাথমিক সংস্করণ",
+                    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.personalassistant.app"
+                })
+                return
+
             if self.path != "/history":
                 self.send_json(404, {"error": "ঠিকানা পাওয়া যায়নি"})
                 return
